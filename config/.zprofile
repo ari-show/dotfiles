@@ -1,7 +1,5 @@
 # ~/.zprofile
 
-export PATH="$HOME/.local/bin:$PATH"
-
 # --- 1) システム標準 PATH を確保（既存 PATH を保持）
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
 
