@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# dotfiles が PATH を管理するため、公式インストーラーにシェル設定を変更させない。
+export MUSE_INSTALL_DIR="$HOME/.local/bin"
+export MUSE_NO_MODIFY_PATH=1
+export PATH="$MUSE_INSTALL_DIR:$PATH"
+
+installer="$(mktemp "${TMPDIR:-/tmp}/muse-installer.XXXXXX")"
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://dev.meta.ai/install.sh -o "$installer"
+bash "$installer"

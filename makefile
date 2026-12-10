@@ -3,11 +3,14 @@
 #  PATH を足す方法では直らない)
 NIX := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
 
-setup: os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim
+setup: os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim muse
 
 .PHONY: help setup mac uv-check
 os:bootstrap/setup.pm
 	perl bootstrap/setup.pm
+
+muse:
+	bash scripts/install-muse
 
 wezterm:bootstrap/wezterm.pm
 	perl bootstrap/wezterm.pm
@@ -45,7 +48,7 @@ lazyvim:bootstrap/lazyvim.pm
 mac: os
 linux: os
 
-.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim nix-repair nix-doctor nix-update nix-sync mac linux \
+.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim muse nix-repair nix-doctor nix-update nix-sync mac linux \
 	check lint lint-workflows fmt fmt-check build rollback outdated
 
 help:
@@ -63,6 +66,7 @@ help:
 	@echo "  make orca     # Link the Nix Orca app to ~/Applications for Raycast/Spotlight (Apple Silicon macOS)"
 	@echo "  make karabiner # Link Karabiner-Elements config and install the pinned official pkg (Apple Silicon macOS, may need sudo)"
 	@echo "  make lazyvim  # Link the separate LazyVim config"
+	@echo "  make muse     # Install or update Meta Muse using the official installer"
 	@echo "  make nix-repair # Repair /nix mount after macOS upgrade (needs sudo)"
 	@echo "  make nix-doctor # Diagnose why nix is missing from this shell (changes nothing)"
 	@echo "  make nix-update # Update nix/flake.lock, build, and upgrade the profile (primary Mac)"
