@@ -282,6 +282,11 @@ source ~/.zprofile  # PATH などを現在の shell に反映（macOS）
 
 zsh では `dotlink` でシェル設定の構文を確認してから `make os` でリンクを更新し、`.zprofile` と `.zshrc` を現在のシェルに読み込めます。既存ファイルは `make os` により `back-up/` に退避されます。`rz` は `.zshrc`、`rzp` は `.zprofile`、`rzz` は両方を構文確認して読み込みます。`make os` は `.vimrc` もリンクし、既存ファイルは退避します。
 
+また、Meta の Muse CLI を公式インストーラーで `~/.local/bin` にインストールします。
+個別にインストール・更新するには `make muse` を実行してください。初回には Meta の
+認証が必要になる場合があります。Muse は Nix 管理外で、公式ランチャーが自己更新します。
+インストール後は新しいシェルで `muse` を実行できます。
+
 `make setup` は Nix のユーザー設定もリンクします。
 
 ```text
