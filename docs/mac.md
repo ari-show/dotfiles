@@ -117,6 +117,15 @@ Raycast の自己更新と Nix 管理が競合しないよう、公式の管理�
 設定プロファイルは `make setup` では自動インストールされません。
 詳しくは [Raycast の管理設定](https://manual.raycast.com/enterprise/mdm-deployment) を参照してください。
 
+### Orca（Apple Silicon Mac）
+
+[Orca](https://github.com/stablyai/orca) も `dotfiles-tools` に含まれます。Nix プロファイルの更新後、
+アプリは `~/.nix-profile/Applications/Orca.app`、同梱の CLI は `orca` として使えます。
+公式リリースの署名済み zip（Apple Silicon 向け）の版と SHA-256 を `nix/orca-source.json` で固定し、
+`Update pinned Nix packages` workflow が毎日最新の安定版を確認して、ビルド・署名・公証・
+`orca --version` を Apple Silicon macOS で検証してから更新 PR を作ります。
+アプリ内の自己更新は読み取り専用の Nix store には適用できないため、版はこの PR 経由で上げてください。
+
 ### Karabiner-Elements（Apple Silicon Mac）
 
 Karabiner-Elements は root 権限のデーモンとドライバを `/Applications`・`/Library` に置く必要があり、
