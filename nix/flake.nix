@@ -232,12 +232,43 @@
               platforms = [ "aarch64-darwin" ];
             };
           };
+          # Orca は nixpkgs に無いので、公式リリースの署名済みアプリ（Apple Silicon 向け zip）を固定する。
+          # 自己更新は読み取り専用の store に書けないため、版は orca-source.json で上げる。
+          orcaSource = builtins.fromJSON (builtins.readFile ./orca-source.json);
+          orca = pkgs.stdenvNoCC.mkDerivation {
+            pname = "orca";
+            version = orcaSource.version;
+            src = pkgs.fetchurl {
+              url = "https://github.com/stablyai/orca/releases/download/v${orcaSource.version}/Orca-${orcaSource.version}-arm64-mac.zip";
+              inherit (orcaSource) hash;
+            };
+            nativeBuildInputs = [ pkgs.unzip ];
+            sourceRoot = ".";
+            # 署名を壊さないようアプリには手を加えない。
+            dontFixup = true;
+            installPhase = ''
+              runHook preInstall
+              mkdir -p "$out/Applications" "$out/bin"
+              cp -R Orca.app "$out/Applications/"
+              # 同梱の CLI は symlink を辿って Orca.app を見つける。
+              ln -s "$out/Applications/Orca.app/Contents/Resources/bin/orca" "$out/bin/orca"
+              runHook postInstall
+            '';
+            meta = {
+              description = "Run a fleet of coding agents with your own subscriptions";
+              homepage = "https://github.com/stablyai/orca";
+              license = pkgs.lib.licenses.mit;
+              mainProgram = "orca";
+              platforms = [ "aarch64-darwin" ];
+            };
+          };
           # GUI アプリは Apple Silicon Mac 専用。Linux の profile には含めない。
           darwinTools = pkgs.lib.optionals (system == "aarch64-darwin") [
             cmux
             pkgs.ghostty-bin
             pkgs.hidden-bar
             karabiner-elements
+            orca
             raycast
             pkgs.sketchybar
           ];
@@ -256,7 +287,14 @@
           dotfiles-tools = dotfilesTools;
           default = dotfilesTools;
         }
-        // pkgs.lib.optionalAttrs (system == "aarch64-darwin") { inherit cmux karabiner-elements raycast; }
+        // pkgs.lib.optionalAttrs (system == "aarch64-darwin") {
+          inherit
+            cmux
+            karabiner-elements
+            orca
+            raycast
+            ;
+        }
       );
 
       # `make fmt` / `make fmt-check` が使う整形ツール。checks.formatting と同じ版を使う。

@@ -1,5 +1,5 @@
 # Dependabot の対象外の固定パッケージを更新し、ビルドに成功したら PR を作る。
-# ghtkn は Linux、cmux・Raycast・Karabiner-Elements は Apple Silicon macOS で検証する。
+# ghtkn は Linux、cmux・Orca・Raycast・Karabiner-Elements は Apple Silicon macOS で検証する。
 name: Update pinned Nix packages
 
 on:
@@ -308,6 +308,67 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: deps/update-karabiner
+        run: |
+          gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          gh workflow run check-macos.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+
+  orca:
+    concurrency:
+      group: update-orca
+      cancel-in-progress: false
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Check latest stable release
+        id: update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update-orca
+      - name: Build and verify on Apple Silicon
+        if: steps.update.outputs.changed == 'true'
+        env:
+          EXPECTED: ${{ steps.update.outputs.after }}
+        run: |
+          set -euo pipefail
+          nix build ./nix#orca --out-link "$RUNNER_TEMP/orca"
+          app="$RUNNER_TEMP/orca/Applications/Orca.app"
+          # GUI アプリは CI で起動できないので、同梱の版番号・公式署名と CLI の版を確認する。
+          actual="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          if [ "${actual}" != "${EXPECTED}" ]; then
+            echo "::error::version mismatch: expected ${EXPECTED}, got ${actual}"
+            exit 1
+          fi
+          codesign --verify --deep --strict "$app"
+          codesign -dv "$app" 2>&1 | grep -qx 'TeamIdentifier=6CX3WHS9HZ'
+          spctl --assess --type execute --verbose "$app"
+          test "$("$RUNNER_TEMP/orca/bin/orca" --version)" = "${EXPECTED}"
+      - name: Create pull request
+        id: cpr
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: deps/update-orca
+          delete-branch: true
+          sign-commits: true
+          add-paths: nix/orca-source.json
+          commit-message: 'chore(orca): update to ${{ steps.update.outputs.after }}'
+          title: 'chore(orca): update to ${{ steps.update.outputs.after }}'
+          body: |
+            Orca を ${{ steps.update.outputs.before }} から ${{ steps.update.outputs.after }} に更新します。
+
+            - [リリースノート](https://github.com/stablyai/orca/releases/tag/v${{ steps.update.outputs.after }})
+            - 公式 zip の SHA-256 を GitHub の asset digest から取得しています。
+            - Apple Silicon macOS で Nix ビルド、同梱の版番号、コード署名（Team ID 6CX3WHS9HZ）・公証、`orca --version` を確認済みです。
+            - マージ後、`git pull` と `make nix-sync` で手元に反映してください。
+          labels: dependencies
+      - name: Run checks on the pull request branch
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: deps/update-orca
         run: |
           gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
           gh workflow run check-macos.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
