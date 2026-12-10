@@ -119,8 +119,16 @@ Raycast の自己更新と Nix 管理が競合しないよう、公式の管理�
 
 ### Orca（Apple Silicon Mac）
 
-[Orca](https://github.com/stablyai/orca) も `dotfiles-tools` に含まれます。Nix プロファイルの更新後、
-アプリは `~/.nix-profile/Applications/Orca.app`、同梱の CLI は `orca` として使えます。
+[Orca](https://github.com/stablyai/orca) も `dotfiles-tools` に含まれます。同梱の CLI は `orca` として使えます
+（`orca open` でアプリを起動）。Nix プロファイルの更新後に `make orca` を実行すると、
+`~/Applications/Orca.app` がリンクされ、Raycast や Spotlight から起動できます（`make setup` にも含まれます）。
+既存の同名ファイルは `back-up/<日時>/orca` に退避します。起動中の Orca はエージェントの実行を止めないよう
+自動では再起動しないので、版を上げた後は手動で再起動してください。
+
+```sh
+make orca
+```
+
 公式リリースの署名済み zip（Apple Silicon 向け）の版と SHA-256 を `nix/orca-source.json` で固定し、
 `Update pinned Nix packages` workflow が毎日最新の安定版を確認して、ビルド・署名・公証・
 `orca --version` を Apple Silicon macOS で検証してから更新 PR を作ります。
