@@ -14,6 +14,8 @@ Nix + make + perl でセットアップを自動化している。
 
 ## 構成
 
+Orca の設定の再現と 1Password ブラウザ拡張については [Orca の設定](./docs/orca.md) を参照してください。
+
 ```
 dotfiles/
 ├── bootstrap/      # セットアップ用の perl スクリプト
