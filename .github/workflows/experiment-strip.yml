@@ -1,0 +1,49 @@
+name: Experiment omnigent strip
+on:
+  push:
+    branches: ["experiment/omnigent-ci-strip-20261212"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [baseline-first, disabled-first]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Prepare common dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          drv=$(nix eval --raw ./nix#strip-baseline-1.drvPath)
+          nix-store -q --references "$drv" | grep '\.drv$' | xargs nix-store --realise
+      - name: Measure builds and smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ '${{ matrix.order }}' = baseline-first ]; then
+            variants='strip-baseline-1 strip-disabled-1 strip-disabled-2 strip-baseline-2'
+          else
+            variants='strip-disabled-1 strip-baseline-1 strip-baseline-2 strip-disabled-2'
+          fi
+          for variant in $variants; do
+            echo "MEASURE start $variant $(date -u +%FT%TZ)"
+            start=$(date +%s)
+            nix build "./nix#$variant" --no-link -L
+            finish=$(date +%s)
+            echo "MEASURE build $variant $((finish-start)) seconds"
+            path=$(nix eval --raw "./nix#$variant.outPath")
+            drv=$(nix eval --raw "./nix#$variant.drvPath")
+            nix log "$drv" | grep -E 'Running phase: fixupPhase|stripping \(|fixupPhase completed' || true
+            "$path/bin/omnigent" --version
+            "$path/bin/omni" --version
+            "$path/bin/modal" --version
+            "$path/bin/omnigent" --help >/dev/null
+            "$path/bin/modal" --help >/dev/null
+            "$path/bin/python" -c 'import ssl, sqlite3, pydantic, numpy, grpc, cryptography, omnigent, modal; print("SMOKE imports OK")'
+            echo "MEASURE end $variant $(date -u +%FT%TZ)"
+          done

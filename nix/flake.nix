@@ -284,6 +284,16 @@
         in
         {
           inherit omnigent ghtkn codex;
+          strip-baseline-1 = omnigentEnv.overrideAttrs (_: { name = "omnigent-strip-baseline-1"; });
+          strip-baseline-2 = omnigentEnv.overrideAttrs (_: { name = "omnigent-strip-baseline-2"; });
+          strip-disabled-1 = omnigentEnv.overrideAttrs (_: {
+            name = "omnigent-strip-disabled-1";
+            dontStrip = true;
+          });
+          strip-disabled-2 = omnigentEnv.overrideAttrs (_: {
+            name = "omnigent-strip-disabled-2";
+            dontStrip = true;
+          });
           dotfiles-tools = dotfilesTools;
           default = dotfilesTools;
         }
