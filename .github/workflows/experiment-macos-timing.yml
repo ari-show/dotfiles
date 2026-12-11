@@ -1,0 +1,36 @@
+name: Experiment macOS evaluation timing
+on:
+  push:
+    branches: [experiment/macos-evaluation-timing]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: ${{ matrix.mode }} / trial ${{ matrix.trial }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, candidate]
+        trial: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Runner details
+        run: |
+          sw_vers
+          uname -a
+          sysctl -n hw.logicalcpu hw.memsize
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Nix settings
+        run: nix --version && nix config show | grep -E "^(max-jobs|cores|sandbox|substituters) ="
+      - name: Baseline lint
+        if: matrix.mode == 'baseline'
+        run: make lint
+      - name: Baseline all-system evaluation
+        if: matrix.mode == 'baseline'
+        run: nix flake check ./nix --all-systems --no-build
+      - name: Flake check and build
+        run: nix flake check ./nix -L
