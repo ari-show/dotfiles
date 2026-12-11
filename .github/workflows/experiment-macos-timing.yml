@@ -11,9 +11,10 @@ jobs:
     runs-on: macos-15
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        mode: [baseline, candidate]
         trial: [1, 2, 3]
+        mode: [baseline, candidate, jobs2, jobs6]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,4 +34,12 @@ jobs:
         if: matrix.mode == 'baseline'
         run: nix flake check ./nix --all-systems --no-build
       - name: Flake check and build
-        run: nix flake check ./nix -L
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$MODE" in
+            jobs2) maxjobs=2 ;;
+            jobs6) maxjobs=6 ;;
+            *) maxjobs=3 ;;
+          esac
+          nix flake check ./nix -L --max-jobs "$maxjobs"
