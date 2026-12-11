@@ -1,7 +1,7 @@
 name: Cache experiment
 on:
   push:
-    branches: [ari-show/ci-cache]
+    branches: [disabled-cache-experiment]
 permissions:
   contents: read
 jobs:

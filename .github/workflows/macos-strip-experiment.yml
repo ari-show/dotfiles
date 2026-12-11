@@ -1,0 +1,32 @@
+name: macOS strip experiment
+on:
+  push:
+    branches: [ari-show/ci-cache]
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: ${{ matrix.mode }}-${{ matrix.repeat }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, no-strip]
+        repeat: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Apply candidate
+        if: matrix.mode == 'no-strip'
+        run: |
+          python3 -c 'from pathlib import Path; p=Path("nix/flake.nix"); s=p.read_text(); a="omnigentEnv = pythonSet.mkVirtualEnv"; b="          };\n          omnigentCli ="; assert s.count(a)==1 and s.count(b)==1; p.write_text(s.replace(a,"omnigentEnv = (pythonSet.mkVirtualEnv").replace(b,"          }).overrideAttrs (_: { dontStrip = true; });\n          omnigentCli ="))'
+      - name: Normalize formatting
+        run: make fmt
+      - name: make check
+        run: make check
+      - name: Smoke test omnigent
+        run: |
+          nix build ./nix#omnigent --out-link "$RUNNER_TEMP/omnigent"
+          "$RUNNER_TEMP/omnigent/bin/omnigent" --help > /dev/null
