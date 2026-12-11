@@ -38,7 +38,8 @@ jobs:
           # 完全一致がなければ、同じ OS の直近のキャッシュから差分だけビルドする。
           restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-
           # 同じブランチの古いキャッシュは、新しいキャッシュを保存したら削除する（10GB 上限対策）。
-          purge: true
+          save: false
+          purge: false
           purge-prefixes: nix-${{ runner.os }}-${{ runner.arch }}-
           purge-created: 0
           purge-primary-key: never

@@ -1,0 +1,30 @@
+name: Cache experiment
+on:
+  push:
+    branches: [ari-show/ci-cache]
+permissions:
+  contents: read
+jobs:
+  compare:
+    name: ${{ matrix.mode }}-${{ matrix.repeat }}
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [restore, cold]
+        repeat: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Restore Nix store
+        if: matrix.mode == 'restore'
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
+        with:
+          primary-key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('nix/**/*.nix', 'nix/*-source.json', 'nix/flake.lock', 'nix/omnigent/pyproject.toml', 'nix/omnigent/uv.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-
+          save: false
+          purge: false
+      - name: make check
+        run: make check
