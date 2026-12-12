@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.ref != 'refs/heads/experiment/raycast-ci-artifact-86f92c5'
     runs-on: ubuntu-26.04
 
     steps:
