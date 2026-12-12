@@ -1,0 +1,53 @@
+name: Omnigent artifact experiment
+on:
+  push:
+    branches: [ari-show/bench-omnigent]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Build unchanged tools without omnigent
+        run: |
+          time nix build ./nix#ci-baseline-without-omnigent --out-link baseline -L
+          readlink baseline > baseline-path.txt
+          nix path-info -Sh $(cat baseline-path.txt)
+      - name: Export closure to Nix binary cache
+        run: |
+          mkdir -p baseline-cache
+          time nix copy --to file://$PWD/baseline-cache $(cat baseline-path.txt)
+          du -sh baseline-cache
+          du -sk baseline-cache
+          test $(du -sk baseline-cache | cut -f1) -lt 3145728
+      - name: Upload short-lived artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: omnigent-baseline-cache
+          path: |
+            baseline-cache
+            baseline-path.txt
+          retention-days: 1
+          compression-level: 0
+  restore-and-check:
+    needs: prepare
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Download artifact on fresh runner
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: omnigent-baseline-cache
+      - name: Restore Nix closure
+        run: |
+          du -sh baseline-cache
+          time nix copy --no-check-sigs --from file://$PWD/baseline-cache $(cat baseline-path.txt)
+          nix path-info -Sh $(cat baseline-path.txt)
+      - name: Check reuse and build integrated tools
+        run: |
+          time nix build ./nix#ci-baseline-without-omnigent --no-link -L
+          time make check

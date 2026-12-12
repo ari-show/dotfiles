@@ -70,7 +70,7 @@
               "modal"
             ];
           };
-          omnigentCli = pkgs.runCommand "omnigent-cli-0.9.0" { } ''
+          omnigentCli = pkgs.runCommand "omnigent-cli-0.9.0-ci-experiment" { } ''
             mkdir -p "$out/bin"
             ln -s "${omnigentEnv}/bin/omnigent" "$out/bin/omnigent"
             ln -s "${omnigentEnv}/bin/omni" "$out/bin/omni"
@@ -284,6 +284,10 @@
         in
         {
           inherit omnigent ghtkn codex;
+          ci-baseline-without-omnigent = pkgs.buildEnv {
+            name = "dotfiles-tools-without-omnigent-ci-experiment";
+            paths = (builtins.filter (p: p != omnigent) commonTools) ++ darwinTools ++ linuxTools;
+          };
           dotfiles-tools = dotfilesTools;
           default = dotfilesTools;
         }
