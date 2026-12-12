@@ -195,13 +195,18 @@
           });
           # Raycast も nixpkgs の更新を待たずに公式の最新版を固定する。
           raycastSource = builtins.fromJSON (builtins.readFile ./raycast-source.json);
-          raycast = pkgs.raycast.overrideAttrs {
+          raycast = pkgs.raycast.overrideAttrs (old: {
             version = raycastSource.version;
             src = pkgs.fetchurl {
               name = "Raycast.dmg";
               inherit (raycastSource) url hash;
             };
-          };
+            # CI experiment: force a Raycast rebuild without changing the signed app.
+            postInstall = (old.postInstall or "") + ''
+              mkdir -p "$out/share/raycast-ci-experiment"
+              echo experiment > "$out/share/raycast-ci-experiment/marker"
+            '';
+          });
           # Karabiner-Elements はデーモンとドライバを root で /Applications・/Library に置く必要があり、
           # nix profile からは動かせない。公式の署名済みインストーラー（.pkg）を版と hash で固定して
           # share/karabiner-elements に置き、`make karabiner` が `sudo installer` で入れる。
