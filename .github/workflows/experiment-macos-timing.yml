@@ -1,7 +1,7 @@
-name: Experiment macOS evaluation timing
+name: Experiment Nix changed targets
 on:
   push:
-    branches: [experiment/macos-evaluation-timing]
+    branches: [experiment/nix-changed-targets]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
       max-parallel: 4
       matrix:
         trial: [1, 2, 3]
-        mode: [baseline, candidate, jobs2, jobs6]
+        mode: [full, orca-only]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -27,19 +27,13 @@ jobs:
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
       - name: Nix settings
         run: nix --version && nix config show | grep -E "^(max-jobs|cores|sandbox|substituters) ="
-      - name: Baseline lint
-        if: matrix.mode == 'baseline'
+      - name: Lint
         run: make lint
-      - name: Baseline all-system evaluation
-        if: matrix.mode == 'baseline'
+      - name: All-system evaluation
         run: nix flake check ./nix --all-systems --no-build
-      - name: Flake check and build
-        env:
-          MODE: ${{ matrix.mode }}
-        run: |
-          case "$MODE" in
-            jobs2) maxjobs=2 ;;
-            jobs6) maxjobs=6 ;;
-            *) maxjobs=3 ;;
-          esac
-          nix flake check ./nix -L --max-jobs "$maxjobs"
+      - name: Full flake check and build
+        if: matrix.mode == 'full'
+        run: nix flake check ./nix -L
+      - name: Build formatting and Orca
+        if: matrix.mode == 'orca-only'
+        run: nix build ./nix#checks.aarch64-darwin.formatting ./nix#orca --no-link --print-out-paths -L
