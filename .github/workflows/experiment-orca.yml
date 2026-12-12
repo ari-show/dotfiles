@@ -1,0 +1,61 @@
+name: Experiment Orca artifact reuse
+on:
+  push:
+    branches: [experiment/orca-ci-artifact-20261213]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3a412dca1cd79e873b9f3d9e55727fbcea03d88d
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Build base dotfiles-tools and select unchanged closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          time nix build ./nix#dotfiles-tools ./nix#orca --no-link -L
+          env_path=$(nix path-info ./nix#dotfiles-tools)
+          orca_path=$(nix path-info ./nix#orca)
+          nix path-info -r "$env_path" | sort -u > "$RUNNER_TEMP/all-paths"
+          nix path-info -r "$orca_path" | sort -u > "$RUNNER_TEMP/exclude"
+          echo "$env_path" >> "$RUNNER_TEMP/exclude"
+          sort -u -o "$RUNNER_TEMP/exclude" "$RUNNER_TEMP/exclude"
+          comm -23 "$RUNNER_TEMP/all-paths" "$RUNNER_TEMP/exclude" > "$RUNNER_TEMP/reuse-paths"
+          wc -l "$RUNNER_TEMP/reuse-paths"
+          time nix copy --to "file://$RUNNER_TEMP/nix-cache" --stdin < "$RUNNER_TEMP/reuse-paths"
+          cp "$RUNNER_TEMP/reuse-paths" "$RUNNER_TEMP/nix-cache/reuse-paths"
+          du -sh "$RUNNER_TEMP/nix-cache"
+      - name: Upload short-lived Nix binary cache
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: orca-experiment-nix-cache
+          path: ${{ runner.temp }}/nix-cache
+          retention-days: 1
+          compression-level: 0
+  reuse:
+    needs: prepare
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Download cache
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093b # v4.3.0
+        with:
+          name: orca-experiment-nix-cache
+          path: ${{ runner.temp }}/nix-cache
+      - name: Import unchanged closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          du -sh "$RUNNER_TEMP/nix-cache"
+          time nix copy --no-check-sigs --from "file://$RUNNER_TEMP/nix-cache" --stdin < "$RUNNER_TEMP/nix-cache/reuse-paths"
+          nix path-info --stdin < "$RUNNER_TEMP/nix-cache/reuse-paths" | wc -l
+      - name: Build changed Orca
+        run: time nix build ./nix#orca --no-link -L
+      - name: Build and check integrated dotfiles-tools
+        run: |
+          time nix build ./nix#dotfiles-tools --no-link -L
+          time make check
