@@ -1,0 +1,60 @@
+name: Experiment codex artifact reuse
+on:
+  push:
+    branches: ["experiment/codex-ci-artifact"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seed:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3a412dca1cd79e873b9f3d9e55727fbcea03d88d
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Build baseline and export non-codex roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          time nix build ./nix#dotfiles-tools --no-link -L
+          root=$(nix build ./nix#dotfiles-tools --no-link --print-out-paths)
+          nix-store -q --references "$root" | grep -v -- '-codex-' > "$RUNNER_TEMP/roots.txt"
+          cat "$RUNNER_TEMP/roots.txt"
+          mkdir -p "$RUNNER_TEMP/nix-cache"
+          time xargs nix copy --to "file://$RUNNER_TEMP/nix-cache" < "$RUNNER_TEMP/roots.txt"
+          du -sh "$RUNNER_TEMP/nix-cache"
+          cp "$RUNNER_TEMP/roots.txt" "$RUNNER_TEMP/nix-cache/roots.txt"
+      - name: Upload binary cache
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-experiment-nix-cache
+          path: ${{ runner.temp }}/nix-cache
+          retention-days: 1
+          compression-level: 0
+  restore:
+    needs: seed
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
+      - name: Download binary cache
+        uses: actions/download-artifact@v4
+        with:
+          name: codex-experiment-nix-cache
+          path: ${{ runner.temp }}/nix-cache
+      - name: Restore non-codex roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          du -sh "$RUNNER_TEMP/nix-cache"
+          time xargs nix copy --no-check-sigs --from "file://$RUNNER_TEMP/nix-cache" < "$RUNNER_TEMP/nix-cache/roots.txt"
+          xargs nix path-info < "$RUNNER_TEMP/nix-cache/roots.txt" > /dev/null
+      - name: Build changed codex and integrated tools
+        shell: bash
+        run: |
+          set -euxo pipefail
+          time nix build ./nix#codex --no-link -L
+          time nix build ./nix#dotfiles-tools --no-link -L
+      - name: Run full checks
+        run: time make check
