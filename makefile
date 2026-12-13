@@ -45,7 +45,7 @@ lazyvim:bootstrap/lazyvim.pm
 mac: os
 linux: os
 
-.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update karabiner lazyvim nix-repair nix-doctor nix-update nix-sync mac linux \
+.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update codex karabiner lazyvim nix-repair nix-doctor nix-update nix-sync mac linux \
 	check lint lint-workflows fmt fmt-check build rollback outdated
 
 help:
@@ -62,6 +62,7 @@ help:
 	@echo "  make raycast  # Link the Nix Raycast app and restart it if running (Apple Silicon macOS)"
 	@echo "  make orca     # Link the Nix Orca app to ~/Applications for Raycast/Spotlight (Apple Silicon macOS)"
 	@echo "  make orca-update # Update Orca's pinned release, build, and upgrade the Nix profile"
+	@echo "  make codex    # Pull the merged Codex update, build, and upgrade the Nix profile"
 	@echo "  make karabiner # Link Karabiner-Elements config and install the pinned official pkg (Apple Silicon macOS, may need sudo)"
 	@echo "  make lazyvim  # Link the separate LazyVim config"
 	@echo "  make nix-repair # Repair /nix mount after macOS upgrade (needs sudo)"
@@ -95,6 +96,14 @@ orca-update:
 	$(NIX) build ./nix#dotfiles-tools --no-link
 	entry=$$(perl scripts/nix-profile-entry $(NIX)) && $(NIX) profile upgrade "$$entry"
 	$(MAKE) orca
+
+# Update pinned Nix packages workflow の Codex 更新 PR が merge されたあとに実行する。
+# merge 済みの nix/codex-source.json を取り込み、ビルド確認後に profile に反映する。
+codex:
+	git pull --ff-only
+	$(NIX) build ./nix#codex --no-link
+	entry=$$(perl scripts/nix-profile-entry $(NIX)) && $(NIX) profile upgrade "$$entry"
+	codex --version
 
 # 普段使いの Mac で実行: lock を進めてビルド確認し、profile を入れ直す。
 # 終わったら nix/flake.lock を commit / push する。
