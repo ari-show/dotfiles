@@ -14,6 +14,8 @@ Nix + make + perl でセットアップを自動化している。
 
 ## 構成
 
+Orca の設定の再現と 1Password ブラウザ拡張については [Orca の設定](./docs/orca.md) を参照してください。
+
 ```
 dotfiles/
 ├── bootstrap/      # セットアップ用の perl スクリプト
@@ -203,7 +205,7 @@ macOS の CLI と Ghostty は、`dotfiles-tools` に追加して Nix 側で管�
 | `darwinTools` | Mac のみ | 手元の作業でだけ使う CLI |
 | `linuxTools` | Linux サーバーのみ | サーバー運用でだけ使う CLI |
 
-`codex` は nixpkgs のソースビルドではなく、公式リリースのビルド済みバイナリを `nix/codex-source.json` で版と SHA-256 を固定して使います。`Update pinned Nix packages` workflow が毎週月曜に最新の安定版を確認し、更新 PR を作ります。
+`codex` は nixpkgs のソースビルドではなく、公式リリースのビルド済みバイナリを `nix/codex-source.json` で版と SHA-256 を固定して使います。`Update pinned Nix packages` workflow が毎週月曜に最新の安定版を確認し、更新 PR を作ります。更新 PR を merge したら、手元で `make codex` を実行すると、`git pull --ff-only` で merge 済みの `nix/codex-source.json` を取り込み、Nix ビルドを確認してから `dotfiles-tools` の profile を更新します（main ブランチで実行してください）。
 
 `dotfiles-tools` を Nix profile に追加すると、通常の shell からこれらのコマンドを使えるようになります。
 
