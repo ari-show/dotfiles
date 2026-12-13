@@ -15,6 +15,14 @@
 キーバインドは別途 `~/.orca/keybindings.json` で管理できます。この Mac には
 カスタムファイルがないため、ここでは設定していません。
 
+## Orca の更新
+
+Apple Silicon Mac で `make orca-update` を実行すると、GitHub の最新安定版を
+`nix/orca-source.json` に固定し、Nix ビルドを確認してから `dotfiles-tools` の
+profile を更新します。`gh` と、ローカルの dotfiles flake からインストール済みの
+`dotfiles-tools` が必要です。更新後の固定ファイルはコミットしてください。
+Orca の起動中は、更新を反映するためにアプリを再起動してください。
+
 ## 1Password 拡張
 
 1. Settings → Experimental → Browser extensions を有効にして Orca を再起動する。
