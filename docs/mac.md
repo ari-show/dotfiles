@@ -107,6 +107,33 @@ Raycast も cmux と同様に `nix/raycast-source.json` で版・DMG の URL・S
 同じ workflow が Raycast 公式の最新版ダウンロード先を確認し、Apple Silicon macOS で
 ビルド・版番号・コード署名と公証を検証してから更新 PR を作ります。
 
+Raycast の自己更新と Nix 管理が競合しないよう、公式の管理設定
+`DisableAutomaticUpdates` を含む `config/mac/raycast-disable-updates.mobileconfig` を用意しています。
+マージ後に Finder でこのファイルを開き、システム設定 → 一般 → デバイス管理でプロファイルを
+確認してインストールしてください。Raycast 自身の更新確認・ダウンロード・インストールが
+停止し、更新項目も非表示になります。Nix の更新 PR は引き続き作成されます。
+反映状況はデバイス管理でプロファイルを確認し、Raycast の更新項目が消えることで確認します。
+解除する場合は同じ画面から「Raycast: 自動更新を無効化」を削除してください。
+設定プロファイルは `make setup` では自動インストールされません。
+詳しくは [Raycast の管理設定](https://manual.raycast.com/enterprise/mdm-deployment) を参照してください。
+
+### Orca（Apple Silicon Mac）
+
+[Orca](https://github.com/stablyai/orca) も `dotfiles-tools` に含まれます。同梱の CLI は `orca` として使えます
+（`orca open` でアプリを起動）。Nix プロファイルの更新後に `make orca` を実行すると、
+`~/Applications/Orca.app` がリンクされ、Raycast や Spotlight から起動できます（`make setup` にも含まれます）。
+既存の同名ファイルは `back-up/<日時>/orca` に退避します。起動中の Orca はエージェントの実行を止めないよう
+自動では再起動しないので、版を上げた後は手動で再起動してください。
+
+```sh
+make orca
+```
+
+公式リリースの署名済み zip（Apple Silicon 向け）の版と SHA-256 を `nix/orca-source.json` で固定し、
+`Update pinned Nix packages` workflow が毎日最新の安定版を確認して、ビルド・署名・公証・
+`orca --version` を Apple Silicon macOS で検証してから更新 PR を作ります。
+アプリ内の自己更新は読み取り専用の Nix store には適用できないため、版はこの PR 経由で上げてください。
+
 ### Karabiner-Elements（Apple Silicon Mac）
 
 Karabiner-Elements は root 権限のデーモンとドライバを `/Applications`・`/Library` に置く必要があり、
