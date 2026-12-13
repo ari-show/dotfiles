@@ -39,6 +39,12 @@ orca:bootstrap/orca.pm
 karabiner:bootstrap/karabiner.pm
 	perl bootstrap/karabiner.pm
 
+docker-install:
+	bash scripts/docker-install
+
+docker-config:
+	perl scripts/docker-config
+
 lazyvim:bootstrap/lazyvim.pm
 	perl bootstrap/lazyvim.pm
 
@@ -52,7 +58,8 @@ spotify-cache-monitor-uninstall:bootstrap/spotify-cache-monitor.pm
 mac: os
 linux: os
 
-.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update codex karabiner lazyvim spotify-cache-monitor spotify-cache-monitor-uninstall nix-repair nix-doctor nix-update nix-sync mac linux \
+
+.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update codex karabiner docker-install docker-config lazyvim spotify-cache-monitor spotify-cache-monitor-uninstall nix-repair nix-doctor nix-update nix-sync mac linux \
 	check lint lint-workflows fmt fmt-check build rollback outdated
 
 help:
@@ -71,6 +78,8 @@ help:
 	@echo "  make orca-update # Update Orca's pinned release, build, and upgrade the Nix profile"
 	@echo "  make codex    # Pull the merged Codex update, build, and upgrade the Nix profile"
 	@echo "  make karabiner # Link Karabiner-Elements config and install the pinned official pkg (Apple Silicon macOS, may need sudo)"
+	@echo "  make docker-install # Install pinned Docker Desktop (Apple Silicon macOS, requires sudo)"
+	@echo "  make docker-config # Merge managed Docker Engine settings (quit Docker Desktop first)"
 	@echo "  make lazyvim  # Link the separate LazyVim config"
 	@echo "  make spotify-cache-monitor # Enable the weekly Spotify cache size notification (macOS, not in setup)"
 	@echo "  make spotify-cache-monitor-uninstall # Disable it and remove the LaunchAgent plist"
