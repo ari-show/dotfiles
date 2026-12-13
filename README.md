@@ -205,7 +205,7 @@ macOS の CLI と Ghostty は、`dotfiles-tools` に追加して Nix 側で管�
 | `darwinTools` | Mac のみ | 手元の作業でだけ使う CLI |
 | `linuxTools` | Linux サーバーのみ | サーバー運用でだけ使う CLI |
 
-`codex` は nixpkgs のソースビルドではなく、公式リリースのビルド済みバイナリを `nix/codex-source.json` で版と SHA-256 を固定して使います。`Update pinned Nix packages` workflow が毎週月曜に最新の安定版を確認し、更新 PR を作ります。
+`codex` は nixpkgs のソースビルドではなく、公式リリースのビルド済みバイナリを `nix/codex-source.json` で版と SHA-256 を固定して使います。`Update pinned Nix packages` workflow が毎週月曜に最新の安定版を確認し、更新 PR を作ります。手元ですぐ更新したい場合は `make codex` を実行すると、最新の安定版を `nix/codex-source.json` に固定し、Nix ビルドを確認してから `dotfiles-tools` の profile を更新します（`gh` が必要です）。更新後の固定ファイルはコミットしてください。
 
 `dotfiles-tools` を Nix profile に追加すると、通常の shell からこれらのコマンドを使えるようになります。
 
