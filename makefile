@@ -62,7 +62,7 @@ help:
 	@echo "  make raycast  # Link the Nix Raycast app and restart it if running (Apple Silicon macOS)"
 	@echo "  make orca     # Link the Nix Orca app to ~/Applications for Raycast/Spotlight (Apple Silicon macOS)"
 	@echo "  make orca-update # Update Orca's pinned release, build, and upgrade the Nix profile"
-	@echo "  make codex    # Update Codex's pinned release, build, and upgrade the Nix profile"
+	@echo "  make codex    # Pull the merged Codex update, build, and upgrade the Nix profile"
 	@echo "  make karabiner # Link Karabiner-Elements config and install the pinned official pkg (Apple Silicon macOS, may need sudo)"
 	@echo "  make lazyvim  # Link the separate LazyVim config"
 	@echo "  make nix-repair # Repair /nix mount after macOS upgrade (needs sudo)"
@@ -97,12 +97,13 @@ orca-update:
 	entry=$$(perl scripts/nix-profile-entry $(NIX)) && $(NIX) profile upgrade "$$entry"
 	$(MAKE) orca
 
-# Codex の固定版だけを最新化し、ビルド確認後に profile に反映する。
-# 更新された nix/codex-source.json は commit / push する。
+# Update pinned Nix packages workflow の Codex 更新 PR が merge されたあとに実行する。
+# merge 済みの nix/codex-source.json を取り込み、ビルド確認後に profile に反映する。
 codex:
-	python3 scripts/update-codex
+	git pull --ff-only
 	$(NIX) build ./nix#codex --no-link
 	entry=$$(perl scripts/nix-profile-entry $(NIX)) && $(NIX) profile upgrade "$$entry"
+	codex --version
 
 # 普段使いの Mac で実行: lock を進めてビルド確認し、profile を入れ直す。
 # 終わったら nix/flake.lock を commit / push する。
