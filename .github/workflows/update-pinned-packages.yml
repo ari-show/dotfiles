@@ -91,6 +91,8 @@ jobs:
 
             マージ後、手元で `make nix-update` または `make nix-sync` を実行して profile に反映してください。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
@@ -141,6 +143,8 @@ jobs:
             - x86_64 Linux で Nix ビルドと `codex --version` を確認済みです。
             - マージ後、`git pull` と `make nix-sync` で手元に反映してください。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
@@ -189,6 +193,8 @@ jobs:
             - Apple Silicon macOS で Nix ビルドと CLI の起動・設定構文を確認済みです。
             - マージ後、`git pull` と `make nix-sync` で手元に反映してください。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
@@ -246,6 +252,8 @@ jobs:
             - Apple Silicon macOS で Nix ビルド、同梱の版番号、コード署名・公証を確認済みです。
             - マージ後、`git pull` と `make nix-sync` で手元に反映してください。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
@@ -303,6 +311,8 @@ jobs:
             - Apple Silicon macOS で Nix ビルドと、同梱 pkg の署名（Team ID G43BCU2T37）・公証を確認済みです。
             - マージ後、`git pull`・`make nix-sync`・`make karabiner` で手元に反映してください（sudo が必要です）。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:
@@ -364,6 +374,8 @@ jobs:
             - Apple Silicon macOS で Nix ビルド、同梱の版番号、コード署名（Team ID 6CX3WHS9HZ）・公証、`orca --version` を確認済みです。
             - マージ後、`git pull` と `make nix-sync` で手元に反映してください。
           labels: dependencies
+          assignees: ari-show
+          reviewers: ari-show
       - name: Run checks on the pull request branch
         if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
         env:

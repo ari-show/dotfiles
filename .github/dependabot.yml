@@ -5,6 +5,8 @@ updates:
     directory: /nix
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     groups:
       nix-inputs:
         patterns: ["*"]
@@ -14,6 +16,8 @@ updates:
     directory: /nix/omnigent
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     # リリース直後の版（乗っ取られた版の可能性）をすぐ取り込まないよう、公開から 7 日待つ。
     cooldown:
       default-days: 7
@@ -23,6 +27,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     cooldown:
       default-days: 7
     groups:
