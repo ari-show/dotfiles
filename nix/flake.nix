@@ -201,6 +201,18 @@
               name = "Raycast.dmg";
               inherit (raycastSource) url hash;
             };
+            # HFS+ の旧 DMG は 7zz で展開すると Raycast/ 以下に入る。
+            # APFS の新 DMG や undmg で展開した旧 DMG は直下にある。
+            setSourceRoot = ''
+              if [ -d Raycast.app ]; then
+                sourceRoot=Raycast.app
+              elif [ -d Raycast/Raycast.app ]; then
+                sourceRoot=Raycast/Raycast.app
+              else
+                echo "Raycast.app not found in the extracted DMG" >&2
+                exit 1
+              fi
+            '';
           };
           # Karabiner-Elements はデーモンとドライバを root で /Applications・/Library に置く必要があり、
           # nix profile からは動かせない。公式の署名済みインストーラー（.pkg）を版と hash で固定して
