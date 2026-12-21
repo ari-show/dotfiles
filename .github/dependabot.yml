@@ -3,6 +3,7 @@ updates:
   # nix/flake.lock の inputs（nixpkgs / uv2nix など）。pkgs.* はここでまとめて上がる。
   - package-ecosystem: nix
     directory: /nix
+    labels: ["dependencies", "nix"]
     schedule:
       interval: weekly
     assignees: ["ari-show"]
@@ -14,6 +15,7 @@ updates:
   # Omnigent の Python 依存（nix/omnigent/pyproject.toml / uv.lock）。
   - package-ecosystem: uv
     directory: /nix/omnigent
+    labels: ["dependencies", "python:uv", "omnigent"]
     schedule:
       interval: weekly
     assignees: ["ari-show"]
@@ -25,6 +27,7 @@ updates:
   # workflow で使っている Actions。SHA で固定し、コメントの版番号ごと Dependabot が更新する。
   - package-ecosystem: github-actions
     directory: /
+    labels: ["dependencies", "github_actions"]
     schedule:
       interval: weekly
     assignees: ["ari-show"]
