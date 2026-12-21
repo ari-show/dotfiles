@@ -3,8 +3,11 @@ updates:
   # nix/flake.lock の inputs（nixpkgs / uv2nix など）。pkgs.* はここでまとめて上がる。
   - package-ecosystem: nix
     directory: /nix
+    labels: ["dependencies", "nix"]
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     groups:
       nix-inputs:
         patterns: ["*"]
@@ -12,8 +15,11 @@ updates:
   # Omnigent の Python 依存（nix/omnigent/pyproject.toml / uv.lock）。
   - package-ecosystem: uv
     directory: /nix/omnigent
+    labels: ["dependencies", "python:uv", "omnigent"]
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     # リリース直後の版（乗っ取られた版の可能性）をすぐ取り込まないよう、公開から 7 日待つ。
     cooldown:
       default-days: 7
@@ -21,8 +27,11 @@ updates:
   # workflow で使っている Actions。SHA で固定し、コメントの版番号ごと Dependabot が更新する。
   - package-ecosystem: github-actions
     directory: /
+    labels: ["dependencies", "github_actions"]
     schedule:
       interval: weekly
+    assignees: ["ari-show"]
+    reviewers: ["ari-show"]
     cooldown:
       default-days: 7
     groups:
