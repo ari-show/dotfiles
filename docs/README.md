@@ -19,6 +19,10 @@ docs/
     └── agent-orchestration.md    # herdr で AI エージェントを動かす方法
 ```
 
+## セットアップ
+
+- [セットアップ詳細](./setup-reference.md) — Nix、各ツールの設定、トラブルシューティング
+
 ## OS セットアップ
 
 | ドキュメント | 内容 |
