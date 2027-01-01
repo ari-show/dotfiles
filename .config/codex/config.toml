@@ -1,0 +1,36 @@
+# 全マシン共通の Codex 設定。`make codex-config` で /etc/codex/config.toml に配置する。
+# @HOME@ は配置時にホームディレクトリの絶対パスへ置換される（Codex は ~ を展開しない）。
+# trust・hooks の hash・アプリの状態など、Codex が書き込むものは各マシンの
+# ~/.codex/config.toml に任せ、ここには書かない。同じキーは ~/.codex 側が優先される。
+personality = "pragmatic"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+default_permissions = "ghtkn"
+
+[features]
+network_proxy = true
+
+# CLI (TUI) の入力欄: Enter で改行、Shift+Enter で送信。
+[tui.keymap.composer]
+submit = "shift-enter"
+
+[tui.keymap.editor]
+insert_newline = "enter"
+
+# ghtkn (agent backend): allow the agent socket inside the Codex sandbox.
+# The agent runs outside the sandbox; start and unlock it before running Codex:
+#   ghtkn agent start && ghtkn agent unlock
+[permissions.ghtkn]
+extends = ":workspace"
+description = "Workspace profile plus the ghtkn agent socket."
+
+[permissions.ghtkn.network]
+enabled = true
+
+[permissions.ghtkn.network.unix_sockets]
+"@HOME@/.cache/ghtkn/agent.sock" = "allow"
+
+# ghtkn itself needs no domains with the agent backend, but gh/git that consume the token do.
+[permissions.ghtkn.network.domains]
+"github.com" = "allow"
+"api.github.com" = "allow"
