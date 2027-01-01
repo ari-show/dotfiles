@@ -306,6 +306,8 @@ ghtkn の設定だけを適用する場合は、次を実行します。
 make ghtkn
 ```
 
+macOS で ghtkn agent をログイン時に裏で起動する方法は [ghtkn agent の常駐](./docs/ghtkn-agent.md) を参照してください。
+
 `make setup` は 1Password の SSH エージェントを使う設定も入れます。
 
 ```text
@@ -389,29 +391,15 @@ ghtkn auth ari-show/none
 
 #### Codex sandbox での利用
 
-`ghtkn.yaml` の `backend.type: agent` により、トークンは ghtkn agent（Unix socket `~/.cache/ghtkn/agent.sock`）が保持します。Codex の sandbox は既定でこの socket への接続を拒否するため、`~/.codex/config.toml` に次の permission profile を追加します（`~/.codex` は dotfiles 管理外なので手で追記します。`~` は展開されないので絶対パスで書くこと）。
+`ghtkn.yaml` の `backend.type: agent` により、トークンは ghtkn agent（Unix socket `~/.cache/ghtkn/agent.sock`）が保持します。Codex の sandbox は既定でこの socket への接続を拒否するため、許可用の permission profile を共通の Codex 設定（[`.config/codex/config.toml`](./.config/codex/config.toml)）に含めています。次のコマンドで `/etc/codex/config.toml` に配置します（`make setup` にも含まれます。sudo が必要）。
 
-```toml
-default_permissions = "ghtkn"
-
-[features]
-network_proxy = true
-
-[permissions.ghtkn]
-extends = ":workspace"
-description = "Workspace profile plus the ghtkn agent socket."
-
-[permissions.ghtkn.network]
-enabled = true
-
-[permissions.ghtkn.network.unix_sockets]
-"/Users/<you>/.cache/ghtkn/agent.sock" = "allow"
-
-# ghtkn 自体には不要だが、トークンを使う gh / git には必要
-[permissions.ghtkn.network.domains]
-"github.com" = "allow"
-"api.github.com" = "allow"
+```bash
+make codex-config
 ```
+
+- 共通設定を編集したら、`make codex-config` を再実行してください。ホームディレクトリのパスを埋め込むため、symlink ではなくコピーです。
+- `~/.codex/config.toml` は、プロジェクトの trust やアプリの状態を Codex が書き込むファイルなので管理しません。同じキーがあれば `~/.codex/config.toml` が優先されます。
+- CLI の入力欄は Enter / Shift+Enter で改行、⌘+Enter で送信になります。⌘+Enter をアプリに渡せるターミナルが必要です（Ghostty は `.config/ghostty/config` で全画面表示への割り当てを外しています）。
 
 agent は sandbox の外で動かすので、Codex を起動する前に自分の shell で起動・unlock しておきます（`unlock` はパスフレーズを求めるため、コーディングエージェント経由では実行しないこと）。
 

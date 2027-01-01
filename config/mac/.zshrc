@@ -30,6 +30,7 @@ alias zprofile='vi ~/.zprofile'
 alias reloadzrc='source ~/.zshrc && echo ".zshrc reloaded!"'
 alias reloadzpro='source ~/.zprofile && echo ".zprofile reloaded!"'
 source "${${(%):-%x}:A:h:h}/dotfiles.zsh"
+source "${${(%):-%x}:A:h:h}/ghtkn.zsh"
 
 # Obsidian系（カレントディレクトリを Vault として開く）
 alias obsd='open "obsidian://open?path=$(pwd)"'

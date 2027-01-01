@@ -3,7 +3,7 @@
 #  PATH を足す方法では直らない)
 NIX := $(shell command -v nix 2>/dev/null || echo /nix/var/nix/profiles/default/bin/nix)
 
-setup: os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim
+setup: os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca karabiner lazyvim codex-config
 
 .PHONY: help setup mac uv-check
 os:bootstrap/setup.pm
@@ -24,6 +24,14 @@ nix:bootstrap/nix.pm
 ghtkn:bootstrap/ghtkn.pm
 	perl bootstrap/ghtkn.pm
 
+# setup には含めない（任意機能）。docs/ghtkn-agent.md を参照。
+.PHONY: ghtkn-agent ghtkn-agent-uninstall
+ghtkn-agent:bootstrap/ghtkn-agent.pm
+	perl bootstrap/ghtkn-agent.pm
+
+ghtkn-agent-uninstall:bootstrap/ghtkn-agent.pm
+	perl bootstrap/ghtkn-agent.pm uninstall
+
 ssh:bootstrap/ssh.pm
 	perl bootstrap/ssh.pm
 
@@ -42,6 +50,10 @@ karabiner:bootstrap/karabiner.pm
 lazyvim:bootstrap/lazyvim.pm
 	perl bootstrap/lazyvim.pm
 
+# 共通の Codex 設定を /etc/codex/config.toml に配置する（`make codex` は本体の更新用）。
+codex-config:bootstrap/codex.pm
+	perl bootstrap/codex.pm
+
 # setup には含めない（任意機能）。docs/spotify-cache.md を参照。
 spotify-cache-monitor:bootstrap/spotify-cache-monitor.pm
 	perl bootstrap/spotify-cache-monitor.pm
@@ -52,7 +64,7 @@ spotify-cache-monitor-uninstall:bootstrap/spotify-cache-monitor.pm
 mac: os
 linux: os
 
-.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update codex karabiner lazyvim spotify-cache-monitor spotify-cache-monitor-uninstall nix-repair nix-doctor nix-update nix-sync mac linux \
+.PHONY: help setup os wezterm herdr ghostty nix ghtkn ssh cmux raycast orca orca-update codex codex-config karabiner lazyvim spotify-cache-monitor spotify-cache-monitor-uninstall nix-repair nix-doctor nix-update nix-sync mac linux \
 	check lint lint-workflows fmt fmt-check build rollback outdated
 
 help:
@@ -64,12 +76,15 @@ help:
 	@echo "  make ghostty  # Link Ghostty config (~/.config/ghostty/config)"
 	@echo "  make nix      # Link Nix config (~/.config/nix/nix.conf)"
 	@echo "  make ghtkn    # Link ghtkn config (~/.config/ghtkn/ghtkn.yaml)"
+	@echo "  make ghtkn-agent # Start the ghtkn agent at login in the background (macOS, not in setup)"
+	@echo "  make ghtkn-agent-uninstall # Disable it and remove the LaunchAgent plist"
 	@echo "  make ssh      # Use the 1Password SSH agent (adds one Include line to ~/.ssh/config if missing)"
 	@echo "  make cmux     # Link cmux config and the Nix app (Apple Silicon macOS)"
 	@echo "  make raycast  # Link the Nix Raycast app and restart it if running (Apple Silicon macOS)"
 	@echo "  make orca     # Link the Nix Orca app to ~/Applications for Raycast/Spotlight (Apple Silicon macOS)"
 	@echo "  make orca-update # Update Orca's pinned release, build, and upgrade the Nix profile"
 	@echo "  make codex    # Pull the merged Codex update, build, and upgrade the Nix profile"
+	@echo "  make codex-config # Install the shared Codex config to /etc/codex/config.toml (may need sudo)"
 	@echo "  make karabiner # Link Karabiner-Elements config and install the pinned official pkg (Apple Silicon macOS, may need sudo)"
 	@echo "  make lazyvim  # Link the separate LazyVim config"
 	@echo "  make spotify-cache-monitor # Enable the weekly Spotify cache size notification (macOS, not in setup)"
