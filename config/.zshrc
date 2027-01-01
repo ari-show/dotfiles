@@ -26,6 +26,7 @@ alias zprofile='vi ~/.zprofile'
 alias reloadzrc='source ~/.zshrc && echo ".zshrc reloaded!"'
 alias reloadzpro='source ~/.zprofile && echo ".zprofile reloaded!"'
 source "${${(%):-%x}:A:h}/dotfiles.zsh"
+source "${${(%):-%x}:A:h}/ghtkn.zsh"
 
 # docker系
 alias d='docker'

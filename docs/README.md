@@ -8,6 +8,7 @@ dotfiles リポジトリの各種ドキュメントのインデックス。
 docs/
 ├── README.md                     # このファイル（ドキュメントの入り口）
 ├── mac.md                        # macOS 向けセットアップ・更新手順
+├── ghtkn-agent.md                # ghtkn agent の常駐
 ├── spotify-cache.md              # Spotify の容量確認
 ├── homebrew.md                   # Homebrew の棚卸しと整理
 ├── ghostty/
@@ -36,6 +37,7 @@ docs/
 
 | ドキュメント | 内容 |
 |---|---|
+| [ghtkn agent の常駐](./ghtkn-agent.md) | ログイン時の自動起動と、必要なときだけ unlock を促す zsh 関数 |
 | [Spotify の容量確認](./spotify-cache.md) | キャッシュ容量の週次通知 |
 | [Homebrew の管理](./homebrew.md) | パッケージの棚卸し、重複確認と整理 |
 | [herdr エージェントオーケストレーション](./herdr/agent-orchestration.md) | herdr CLI で claude 等の AI エージェントを起動・タスク投入・完了検知する方法 |
