@@ -306,6 +306,8 @@ ghtkn の設定だけを適用する場合は、次を実行します。
 make ghtkn
 ```
 
+macOS で ghtkn agent をログイン時に裏で起動する方法は [ghtkn agent の常駐](./docs/ghtkn-agent.md) を参照してください。
+
 `make setup` は 1Password の SSH エージェントを使う設定も入れます。
 
 ```text

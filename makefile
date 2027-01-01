@@ -24,6 +24,14 @@ nix:bootstrap/nix.pm
 ghtkn:bootstrap/ghtkn.pm
 	perl bootstrap/ghtkn.pm
 
+# setup には含めない（任意機能）。docs/ghtkn-agent.md を参照。
+.PHONY: ghtkn-agent ghtkn-agent-uninstall
+ghtkn-agent:bootstrap/ghtkn-agent.pm
+	perl bootstrap/ghtkn-agent.pm
+
+ghtkn-agent-uninstall:bootstrap/ghtkn-agent.pm
+	perl bootstrap/ghtkn-agent.pm uninstall
+
 ssh:bootstrap/ssh.pm
 	perl bootstrap/ssh.pm
 
@@ -64,6 +72,8 @@ help:
 	@echo "  make ghostty  # Link Ghostty config (~/.config/ghostty/config)"
 	@echo "  make nix      # Link Nix config (~/.config/nix/nix.conf)"
 	@echo "  make ghtkn    # Link ghtkn config (~/.config/ghtkn/ghtkn.yaml)"
+	@echo "  make ghtkn-agent # Start the ghtkn agent at login in the background (macOS, not in setup)"
+	@echo "  make ghtkn-agent-uninstall # Disable it and remove the LaunchAgent plist"
 	@echo "  make ssh      # Use the 1Password SSH agent (adds one Include line to ~/.ssh/config if missing)"
 	@echo "  make cmux     # Link cmux config and the Nix app (Apple Silicon macOS)"
 	@echo "  make raycast  # Link the Nix Raycast app and restart it if running (Apple Silicon macOS)"
