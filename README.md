@@ -399,7 +399,7 @@ make codex-config
 
 - 共通設定を編集したら、`make codex-config` を再実行してください。ホームディレクトリのパスを埋め込むため、symlink ではなくコピーです。
 - `~/.codex/config.toml` は、プロジェクトの trust やアプリの状態を Codex が書き込むファイルなので管理しません。同じキーがあれば `~/.codex/config.toml` が優先されます。
-- CLI の入力欄は Enter で改行、Shift+Enter で送信になります。Shift+Enter を Enter と区別して送れるターミナルが必要です。
+- CLI の入力欄は Enter / Shift+Enter で改行、⌘+Enter で送信になります。⌘+Enter をアプリに渡せるターミナルが必要です（Ghostty は `.config/ghostty/config` で全画面表示への割り当てを外しています）。
 
 agent は sandbox の外で動かすので、Codex を起動する前に自分の shell で起動・unlock しておきます（`unlock` はパスフレーズを求めるため、コーディングエージェント経由では実行しないこと）。
 

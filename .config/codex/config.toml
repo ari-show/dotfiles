@@ -10,12 +10,12 @@ default_permissions = "ghtkn"
 [features]
 network_proxy = true
 
-# CLI (TUI) の入力欄: Enter で改行、Shift+Enter で送信。
+# CLI (TUI) の入力欄: Enter / Shift+Enter で改行、⌘+Enter で送信。
 [tui.keymap.composer]
-submit = "shift-enter"
+submit = "cmd-enter"
 
 [tui.keymap.editor]
-insert_newline = "enter"
+insert_newline = ["enter", "shift-enter"]
 
 # ghtkn (agent backend): allow the agent socket inside the Codex sandbox.
 # The agent runs outside the sandbox; start and unlock it before running Codex:
